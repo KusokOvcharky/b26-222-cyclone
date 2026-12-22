@@ -1,0 +1,106 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+application pimpleFoam;
+startFrom startTime;
+startTime 0;
+stopAt endTime;
+endTime @endTime@;
+deltaT @dt@;
+adjustTimeStep yes;
+maxCo @maxCo@;
+maxDeltaT @maxDt@;
+writeControl adjustableRunTime;
+writeInterval @interval@;
+purgeWrite 0;
+writeFormat ascii;
+writePrecision 10;
+writeCompression off;
+timeFormat general;
+timePrecision 14;
+runTimeModifiable no;
+functions
+{
+    wallResolution
+    {
+        type yPlus;
+        libs (fieldFunctionObjects);
+        executeControl writeTime;
+        writeControl writeTime;
+    }
+    speed
+    {
+        type mag;
+        libs (fieldFunctionObjects);
+        executeControl writeTime;
+        writeControl writeTime;
+        field U; result magU;
+    }
+
+    curlVelocity
+    {
+        type vorticity;
+        libs (fieldFunctionObjects);
+        executeControl writeTime;
+        writeControl writeTime;
+        field U; result vorticity;
+    }
+
+    q_inlet
+    {
+        type surfaceFieldValue;
+        libs (fieldFunctionObjects);
+        executeControl writeTime;
+        writeControl writeTime;
+        regionType patch; name inlet; operation sum; fields (phi); writeFields false;
+    }
+
+    p_inlet
+    {
+        type surfaceFieldValue;
+        libs (fieldFunctionObjects);
+        executeControl writeTime;
+        writeControl writeTime;
+        regionType patch; name inlet; operation areaAverage; fields (p); writeFields false;
+    }
+
+    q_outlet
+    {
+        type surfaceFieldValue;
+        libs (fieldFunctionObjects);
+        executeControl writeTime;
+        writeControl writeTime;
+        regionType patch; name outlet; operation sum; fields (phi); writeFields false;
+    }
+
+    p_outlet
+    {
+        type surfaceFieldValue;
+        libs (fieldFunctionObjects);
+        executeControl writeTime;
+        writeControl writeTime;
+        regionType patch; name outlet; operation areaAverage; fields (p); writeFields false;
+    }
+
+    q_dustOutlet
+    {
+        type surfaceFieldValue;
+        libs (fieldFunctionObjects);
+        executeControl writeTime;
+        writeControl writeTime;
+        regionType patch; name dustOutlet; operation sum; fields (phi); writeFields false;
+    }
+
+    meanSpeed
+    {
+        type volFieldValue;
+        libs (fieldFunctionObjects);
+        executeControl writeTime;
+        writeControl writeTime;
+        regionType all; operation volAverage; fields (magU); writeFields false;
+    }
+}
